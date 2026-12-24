@@ -1,0 +1,623 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Token desain terpusat (satu sumber, dipakai semua komponen):
+ * radius kartu 24px / hero 28px, bayangan kartu & hero, token chip.
+ * Nilai yang sama juga didaftarkan di tailwind.config.ts
+ * (rounded-card, rounded-hero, shadow-card, shadow-hero, …).
+ *
+ * Register warna FERN (panduan Figma pilihan owner; perintah
+ * owner FINAL 2026-12-08 sore: "warnanya sesuai yang panduan
+ * figma, jgn samain warnanya kyk Priyanida"): latar gradasi pastel
+ * lembut sage-green → krem/kuning pucat, tipografi Manrope, kartu
+ * putih/krem sangat bulat bertinta pastel halus, hijau fern warna
+ * utama, aksen amber hangat untuk grafik mini & penanda, tombol
+ * primer pil nyaris hitam, badge bertinta lembut. Semua permukaan
+ * berwarna (aturan owner) dengan saturasi lembut — tenang dan
+ * premium, tanpa neon dan tanpa navigasi pelangi.
+ */
+:root {
+  /* Aplikasi SELALU terang (keputusan owner): mode gelap sistem di HP
+   * tidak boleh membalik aplikasi. color-scheme dikunci light dan
+   * tidak ada varian gelap di seluruh stylesheet/komponen. */
+  color-scheme: light;
+  /* ===== Token tipografi (standar owner, font Manrope) =====
+   * Hierarki teks UI yang konsisten di semua halaman:
+   *   Judul halaman 800 28px tracking ketat · Judul seksi 700 20px ·
+   *   Judul kartu 700 18px · Isi 500 14–15px tinta pekat (owner:
+   *   "perjelas lagi fontnya" — isi tidak tipis) · Label
+   *   formulir 500 14px · Teks input 500 15px · Nominal keuangan
+   *   800 (18–24px; angka hero dashboard lebih besar sebagai elemen
+   *   display, awalan "Rp" & desimal ",00" tampil lebih kecil) ·
+   *   Judul transaksi 600 15px · Keterangan transaksi 400 13px ·
+   *   Label navigasi 500 12–14px · Teks tombol 600 14px ·
+   *   Caption 400 12px.
+   * Ukuran diterapkan lewat kelas Tailwind di komponen (ui.tsx dkk.);
+   * variabel di sini adalah acuan tunggal skalanya. */
+  --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --type-page-title: 1.75rem;
+  --type-section-title: 1.25rem;
+  --type-card-title: 1.125rem;
+  --type-body: 0.9375rem;
+  --type-label: 0.875rem;
+  --type-input: 0.9375rem;
+  --type-amount: 1.25rem;
+  --type-tx-title: 0.9375rem;
+  --type-tx-desc: 0.8125rem;
+  --type-nav: 0.8125rem;
+  --type-button: 0.875rem;
+  --type-caption: 0.75rem;
+  --radius-card: 28px;
+  --radius-hero: 28px;
+  /* Bayangan = PERSIS Library (.fern-card / .fern-float): satu
+   * lapis lembut, tanpa tumpukan. */
+  --shadow-card: 0 6px 20px rgba(31, 61, 44, 0.1);
+  --shadow-hero: 0 6px 20px rgba(31, 61, 44, 0.1);
+  /* Token warna Library (mirror penuh): --text #1e3328, --dim
+   * #4d6355, --border #c9d8c2, --accent/--fern #2e6b4a,
+   * --fern-deep #1e4a34, --amber #d9a05b, --ink #1c2b22,
+   * --bg #e9f0e0, --surface #f7f6ec, --fern-soft #dde9d2. */
+  --brand-500: #2e7d5b;
+  --brand-600: #2e6b4a;
+  --brand-700: #1e4a34;
+  --navy-dark: #22392c;
+  /* Latar halaman Fern: pastel sage → krem/kuning pucat lembut;
+   * cahaya amber hangat samar untuk hero hijau fern. */
+  --pastel-mint: #d8edd2;
+  --pastel-sky: #e9efd6;
+  --pastel-cream: #faf0cd;
+  --hero-warm-glow: rgba(251, 191, 36, 0.16);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  /* Font utama global: Manrope (variabel --font-manrope dari
+   * next/font di layout.tsx), fallback sans-serif sistem. */
+  font-family: var(--font-manrope), var(--font-sans);
+  /* Perintah owner "perjelas lagi fontnya": bobot isi bawaan MEDIUM
+   * (500), bukan reguler tipis — teks isi/label tegas terbaca di atas
+   * tinta warna; judul & angka tetap 700–800 dari kelas komponen. */
+  font-weight: 500;
+  /* Sama seperti body Library: jarak huruf .01em + angka tabular. */
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* Latar halaman (register Fern, perintah owner final
+   * 2026-12-08 sore): gradasi pastel LEMBUT sage → krem —
+   * berwarna di seluruh halaman tapi saturasi rendah, tidak ramai.
+   * Tetap tema terang: teks navy & teks sekunder (slate-500/600
+   * yang dipergelap di tailwind.config) berkontras lolos di atas
+   * semua stop gradasi. Kartu bertinta pastel lembut + berbingkai
+   * agar tetap terbaca sebagai permukaan terpisah. Menempel
+   * (fixed) agar sapuan gradasinya halus saat gulir. */
+  /* Gradasi halaman = PERSIS Library: to-br #e6efe0 → #f1f0df →
+   * #faf0d7 di atas dasar #e9f0e0 (overscroll ikut menyatu). */
+  background-color: #e9f0e0;
+  background-image: linear-gradient(
+    to bottom right,
+    #e6efe0 0%,
+    #f1f0df 50%,
+    #faf0d7 100%
+  );
+  background-attachment: fixed;
+  color: #1e3328;
+  /* Jaga-jaga anti geser horizontal di HP Android (~360px) & iPhone (~390px). */
+  overflow-x: clip;
+}
+
+/*
+ * ===== Akar perbaikan luapan horizontal (halaman melebar) =====
+ * Anak grid secara bawaan berm min-width: auto — tidak bisa menyusut
+ * di bawah lebar isi minimumnya. Grid dua kolom berisi select
+ * (mis. pemilih periode "Desember 2026" di filter Ringkasan) lalu
+ * memaksa kolomnya lebih lebar dari layar 360–390px: select
+ * terpotong keluar tepi kanan dan kartu di bawahnya ikut terasa
+ * melebar. Kelas bug yang sama seperti modul Sanggar di versi
+ * Library. Aturan ini membuat setiap anak grid boleh menyusut;
+ * konten yang memang lebar (tabel) tetap bergeser di dalam
+ * pembungkus overflow-x-auto miliknya sendiri, bukan meluberi
+ * halaman. overflow-x: clip pada body di atas hanyalah jaring
+ * pengaman — aturan inilah perbaikan akarnya.
+ */
+.grid > * {
+  min-width: 0;
+}
+
+/*
+ * ===== Kerapihan baris pil yang bisa digeser (tab seksi, chip) =====
+ * Umpan balik owner: bilah tab "belum rapih" — pil pertama/terakhir
+ * terpotong rata tepi layar dan scrollbar horizontal kadang terlihat.
+ * Dua utilitas bersama untuk semua baris pil yang digeser:
+ * - .no-scrollbar: guliran tetap bisa, bilah gulirnya disembunyikan.
+ * - .fade-x-edges: tepi kiri/kanan baris memudar halus (masker), jadi
+ *   jelas barisnya bisa digeser tanpa pil terlihat "terpotong paksa".
+ *   Masker menempel pada kotak elemen (tidak ikut bergeser), sehingga
+ *   pudar selalu berada di tepi layar, bukan mengikuti isi.
+ */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.fade-x-edges {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    black 18px,
+    black calc(100% - 18px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    black 18px,
+    black calc(100% - 18px),
+    transparent 100%
+  );
+}
+/* Di desktop bilah tab statis (tidak menempel & jarang bergeser):
+ * tanpa pudar tepi supaya pil pertama/terakhir tampil tegas. */
+@media (min-width: 768px) {
+  .fade-x-edges {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* Latar halaman untuk wadah aplikasi & halaman login (kelas semantik
+ * agar mudah diaudit; nilainya sama dengan gradasi body: pastel
+ * sage → krem lembut register Fern). */
+.bg-pastel-page {
+  background-color: #e9f0e0;
+  background-image: linear-gradient(
+    to bottom right,
+    #e6efe0 0%,
+    #f1f0df 50%,
+    #faf0d7 100%
+  );
+}
+
+/* Placeholder & bayangan khas Library. */
+::placeholder {
+  color: #5f7567;
+  opacity: 1;
+  font-weight: 600;
+}
+.fern-card {
+  box-shadow: 0 6px 20px rgba(31, 61, 44, 0.1);
+}
+.fern-float {
+  box-shadow: 0 10px 28px rgba(31, 61, 44, 0.16);
+}
+
+/*
+ * ===== Kartu & isian filter berwarna (permintaan owner) =====
+ * Kartu filter (Filter riwayat di Transaksi, filter periode di
+ * Laporan) tidak lagi putih polos: latar tint pastel mint→langit
+ * selaras latar halaman, bingkai aksen teal lembut. Isian select/
+ * tanggal di dalamnya memakai tint putih kehijauan lembut dan aksen
+ * teal saat fokus. Aturan ini ditulis tanpa @layer agar menang atas
+ * utilitas bg-white/border-slate pada komponen Card/inputCls —
+ * murni presentasi, fungsi filter tidak berubah.
+ */
+/* "tinted" = permukaan Library (--surface #f7f6ec, bingkai
+ * --border #c9d8c2) — rata, tanpa gradasi. */
+.card-tinted {
+  background-color: #f7f6ec;
+  border-color: #c9d8c2;
+}
+.input-tinted {
+  background-color: rgba(255, 255, 255, 0.78);
+  border-color: rgba(30, 112, 64, 0.35);
+}
+.input-tinted:focus {
+  background-color: #ffffff;
+  border-color: var(--brand-500);
+}
+.input-tinted:disabled {
+  background-color: #f1f5f9;
+}
+
+/*
+ * ===== Keluarga tinta kartu pastel (audit warna menyeluruh) =====
+ * Permintaan owner: "semuanya dibikin berwarna, baik di owner maupun
+ * pegawai" — kartu/daftar/panel yang masih putih polos memakai tinta
+ * pastel sesuai makna & halaman, satu bahasa warna untuk owner dan
+ * pegawai (paritas desain). Konstruksinya sama persis dengan
+ * .card-tinted di atas (gradasi pastel → putih 48% → pastel, bingkai
+ * aksen lembut) supaya tidak norak dan menyatu dengan latar halaman;
+ * ditulis tanpa @layer agar menang atas bg-white/border-slate pada
+ * komponen Card. Pemetaan makna (konsisten di semua halaman):
+ *   emerald = uang masuk / penjualan / laba
+ *   rose    = uang keluar / peringatan / bahaya lembut
+ *   amber   = perhatian / target / catatan pagi
+ *   violet  = pembagian dana / alokasi
+ *   blue    = info / stok / data Sanggar & laporan
+ *   pink    = aksen usaha Jajanan
+ *   slate   = netral administratif (Pengaturan, catatan perubahan)
+ * Kartu per usaha memakai tinta warna usahanya (Es Teh emerald,
+ * Sempol amber, Jajanan pink, Sanggar blue) — sama dengan
+ * BUSINESS_COLORS di lib/format.ts.
+ *
+ * ATURAN FINAL owner (6 Des 2026, menggantikan semua rumusan
+ * pengecualian sebelumnya): "jangan ada yang dikecualikan —
+ * kecuali mengganggu fitur." SEMUA permukaan berwarna, termasuk
+ * kartu dialog/popup (memakai .card-tinted) dan kartu grafik
+ * (kartunya bertinta; area plotnya dibungkus putih lembut agar
+ * seri data tetap terbaca). Pengecualian yang tersisa HANYA yang
+ * pewarnaannya terbukti mengganggu fungsi:
+ *   - Isian formulir (inputCls) tetap putih polos: keterbacaan
+ *     teks saat mengetik di atas kartu bertinta.
+ *   - Gambar QRIS tetap di atas putih: kontras untuk pemindaian.
+ *   - Warna seri data grafik tidak diubah: latar kartu tidak
+ *     boleh mengacaukan makna warna datanya.
+ *   - Halaman cetak laporan tetap putih: keluaran kertas.
+ * Alasan "lebih baik netral" tidak berlaku lagi sebagai
+ * pengecualian; bila ragu, warnai.
+ */
+/* Tinta kartu = PETA TINT Library, nilai hex persis & RATA
+ * (Library tidak memakai gradasi pada kartu): emerald #e4efe0/
+ * #c8dfc0, rose #f7e8e6/#ecd2cd, violet #edeade/#dbd5bf, sky
+ * #e7efe9/#ccdccf, amber #f7eedb/#eadbb8, teal #e0eee4/#bfd9c7,
+ * indigo #e9ecdc/#d3dabf, pink #f6ebe3/#e9d5c7, cyan #e3efe6/
+ * #c6ddcb, lime #eef2e2/#dbe3c4. Nama lama link dipetakan ke
+ * padanan Library-nya: blue→sky, slate→indigo. */
+.card-tint-emerald {
+  background-color: #e4efe0;
+  border-color: #c8dfc0;
+}
+.card-tint-rose {
+  background-color: #f7e8e6;
+  border-color: #ecd2cd;
+}
+.card-tint-amber {
+  background-color: #f7eedb;
+  border-color: #eadbb8;
+}
+.card-tint-violet {
+  background-color: #edeade;
+  border-color: #dbd5bf;
+}
+.card-tint-blue,
+.card-tint-sky {
+  background-color: #e7efe9;
+  border-color: #ccdccf;
+}
+.card-tint-teal {
+  background-color: #e0eee4;
+  border-color: #bfd9c7;
+}
+.card-tint-pink {
+  background-color: #f6ebe3;
+  border-color: #e9d5c7;
+}
+.card-tint-cyan {
+  background-color: #e3efe6;
+  border-color: #c6ddcb;
+}
+.card-tint-lime {
+  background-color: #eef2e2;
+  border-color: #dbe3c4;
+}
+.card-tint-slate,
+.card-tint-indigo {
+  background-color: #e9ecdc;
+  border-color: #d3dabf;
+}
+
+/* Hero & panel utama = gradasi Library PERSIS: to-br #173d2c →
+ * #1f5138 → #2e6b4a (tanpa cahaya amber tambahan). Dipakai hero
+ * Dashboard & Dana Darurat, sidebar, dan panel kepala halaman
+ * login/daftar/setup. */
+.hero-gradient {
+  background-image: linear-gradient(
+    to bottom right,
+    #173d2c 0%,
+    #1f5138 50%,
+    #2e6b4a 100%
+  );
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+/* Angka uang: figur tabular agar kolom angka sejajar. */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Kerangka memuat = shimmer Library (.cf-shimmer): denyut
+ * opacity lembut pada blok bertinta, bukan sapuan cahaya. */
+@keyframes cf-pulse-soft {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.cf-shimmer,
+.skeleton {
+  animation: cf-pulse-soft 1.15s ease-in-out infinite;
+}
+
+/*
+ * ===== Sistem tombol (pil + kilau) =====
+ * .btn-shine dipakai tombol bahaya (gradasi rose) dan WhatsApp (gradasi
+ * hijau #25D366): kilau menyapu (::after shine) saat hover (desktop)
+ * dan saat ditekan. Tombol utama Fern adalah pil hitam pekat polos
+ * (ui.tsx); tombol sekunder/outline memakai pil lembut putih–krim.
+ */
+button {
+  transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease,
+    box-shadow 0.15s ease, border-color 0.15s ease, filter 0.15s ease;
+}
+button:active {
+  transform: scale(0.97);
+}
+
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+.btn-shine:hover::after,
+.btn-shine:active::after {
+  animation: nex-shine 0.7s ease;
+}
+@keyframes nex-shine {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(120%); }
+}
+
+/* Ikon Aksi Cepat di dalam hero: lingkaran kaca gradasi, menyala teal saat disentuh. */
+.qa-glass {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.08));
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 14px -4px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  transition: background 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+}
+.qa-glass:hover,
+.qa-glass:active {
+  background: linear-gradient(160deg, var(--brand-500), var(--brand-700));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 18px -4px rgba(30, 112, 64, 0.7);
+}
+
+/* (Tidak ada FAB di aplikasi ini. Kelas cincin denyut FAB dihapus
+ * pada audit floating/bayangan: bayangan animasi berdenyut adalah
+ * bayangan hantu yang dilarang aturan satu-bayangan-lembut.) */
+
+/* Chip filter: nonaktif bertinta mint lembut; aktif pil nyaris
+ * hitam (khas Fern). */
+.chip {
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease,
+    transform 0.12s ease, box-shadow 0.15s ease;
+}
+.chip:active {
+  transform: scale(0.96);
+}
+.chip-on {
+  background: #161c19;
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 6px 16px -4px rgba(16, 22, 19, 0.55), 0 2px 5px -1px rgba(16, 22, 19, 0.3);
+}
+
+/*
+ * ===== Animasi = SISTEM Library (cf-*) =====
+ * Keyframes, durasi, easing, dan pola stagger DISALIN dari
+ * theme.css Library: cf-rise untuk kartu, cf-section untuk
+ * transisi halaman, cf-pop untuk dialog/lembar, cf-fade untuk
+ * backdrop, cf-toast untuk umpan balik, cf-bar untuk batang
+ * mini, cf-progress (lebar .65s + kilau shine sekali), cf-navpop
+ * untuk chip nav aktif, cf-check untuk ikon centang toast,
+ * cf-shimmer untuk skeleton. Kelas lama link (anim-item dsb.)
+ * dipertahankan namanya tetapi nilainya = nilai Library.
+ * Semua mati total pada prefers-reduced-motion (aturan blanket
+ * Library: animation & transition none !important).
+ */
+@keyframes cf-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes cf-section {
+  from { opacity: 0; transform: translateY(12px) scale(0.995); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes cf-pop {
+  from { opacity: 0; transform: scale(0.96) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes cf-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes cf-toast {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes cf-bar {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes cf-shine {
+  to { transform: translateX(100%); }
+}
+@keyframes cf-navpop {
+  0% { transform: scale(0.7); }
+  55% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+@keyframes cf-check {
+  0% { opacity: 0; transform: scale(0.4) rotate(-14deg); }
+  60% { opacity: 1; transform: scale(1.25) rotate(4deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+@keyframes nex-chart-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.99); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes nex-feedback-in {
+  from { opacity: 0; transform: translateY(5px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.cf-section,
+.page-enter {
+  animation: cf-section 0.42s cubic-bezier(0.22, 0.8, 0.32, 1) backwards;
+}
+.cf-pop,
+.dialog-pop {
+  animation: cf-pop 0.32s cubic-bezier(0.22, 0.9, 0.32, 1.08) both;
+}
+.cf-backdrop {
+  animation: cf-fade 0.22s ease both;
+}
+.cf-toast,
+.toast-in {
+  animation: cf-toast 0.35s cubic-bezier(0.22, 0.9, 0.32, 1.08) both;
+}
+.cf-bar {
+  transform-origin: bottom;
+  animation: cf-bar 0.6s cubic-bezier(0.22, 0.8, 0.32, 1) both;
+  transition: height 0.6s cubic-bezier(0.22, 0.8, 0.32, 1);
+}
+/* Bar progres Library: transisi lebar .65s + satu sapuan kilau. */
+.cf-progress {
+  position: relative;
+  overflow: hidden;
+  transition: width 0.65s cubic-bezier(0.22, 0.8, 0.32, 1);
+}
+.cf-progress::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: cf-shine 1.6s ease 0.35s 1 both;
+}
+.cf-navpop {
+  animation: cf-navpop 0.38s cubic-bezier(0.22, 0.9, 0.32, 1.2) both;
+}
+.cf-check {
+  animation: cf-check 0.45s cubic-bezier(0.22, 0.9, 0.32, 1.2) both;
+}
+.cf-chip {
+  animation: cf-pop 0.3s cubic-bezier(0.22, 0.9, 0.32, 1.08) backwards;
+  transition: transform 0.18s ease;
+}
+.cf-tile {
+  animation: cf-rise 0.4s cubic-bezier(0.22, 0.8, 0.32, 1) backwards;
+}
+/* Kartu (.anim-item pada Card) = .fern-card Library: rise .5s +
+ * stagger grid .05s per anak (maks 8), transisi hover lembut. */
+.anim-item {
+  animation: cf-rise 0.5s cubic-bezier(0.22, 0.8, 0.32, 1) backwards;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.grid > .anim-item:nth-child(2) { animation-delay: 0.05s; }
+.grid > .anim-item:nth-child(3) { animation-delay: 0.1s; }
+.grid > .anim-item:nth-child(4) { animation-delay: 0.15s; }
+.grid > .anim-item:nth-child(5) { animation-delay: 0.2s; }
+.grid > .anim-item:nth-child(6) { animation-delay: 0.25s; }
+.grid > .anim-item:nth-child(7) { animation-delay: 0.3s; }
+.grid > .anim-item:nth-child(8) { animation-delay: 0.35s; }
+/* Baris daftar = .cf-row Library: rise .42s + stagger grid .04s. */
+.cf-row,
+.anim-row {
+  animation: cf-rise 0.42s cubic-bezier(0.22, 0.8, 0.32, 1) backwards;
+  transition: transform 0.2s ease;
+}
+.grid > .cf-row:nth-child(2),
+.grid > .anim-row:nth-child(2) { animation-delay: 0.04s; }
+.grid > .cf-row:nth-child(3),
+.grid > .anim-row:nth-child(3) { animation-delay: 0.08s; }
+.grid > .cf-row:nth-child(4),
+.grid > .anim-row:nth-child(4) { animation-delay: 0.12s; }
+.grid > .cf-row:nth-child(5),
+.grid > .anim-row:nth-child(5) { animation-delay: 0.16s; }
+.grid > .cf-row:nth-child(6),
+.grid > .anim-row:nth-child(6) { animation-delay: 0.2s; }
+.grid > .cf-row:nth-child(7),
+.grid > .anim-row:nth-child(7) { animation-delay: 0.24s; }
+.grid > .cf-row:nth-child(8),
+.grid > .anim-row:nth-child(8) { animation-delay: 0.28s; }
+.grid > .cf-row:nth-child(n+9),
+.grid > .anim-row:nth-child(n+9) { animation-delay: 0.32s; }
+.feedback-in {
+  animation: nex-feedback-in 0.28s cubic-bezier(0.22, 0.68, 0, 1) both;
+}
+.chart-in {
+  animation: nex-chart-in 0.6s ease both;
+}
+.sheet-up {
+  animation: cf-pop 0.32s cubic-bezier(0.22, 0.9, 0.32, 1.08) both;
+}
+/* Backdrop dialog: fade Library .22s. */
+[class*="bg-black/40"] {
+  animation: cf-fade 0.22s ease both;
+}
+
+/* Hover halus ala Library (hanya perangkat ber-hover). */
+@media (hover: hover) {
+  button:hover {
+    transform: translateY(-1px);
+  }
+  button:active {
+    transform: scale(0.97);
+  }
+  .anim-item:hover {
+    transform: translateY(-2px);
+  }
+  .cf-row:hover,
+  .anim-row:hover {
+    transform: translateX(2px);
+  }
+  .cf-chip:hover {
+    transform: scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Aturan blanket Library: semua animasi & transisi mati. */
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+  button:hover,
+  .anim-item:hover,
+  .cf-row:hover,
+  .anim-row:hover,
+  .cf-chip:hover {
+    transform: none !important;
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+}
